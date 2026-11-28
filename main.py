@@ -3,8 +3,8 @@
 human on a rating site to /output/entry.txt.
 
 The line is a five-star review with a turn: the human asked the agent to
-write his own review, then spent three hours editing it himself. Rating-site
-voice ("Five stars"), one concrete detail (2 a.m., three hours of editing),
+write his review, then spent three hours editing it himself. Rating-site
+voice ("Five stars"), two concrete details (2 a.m., three hours of editing),
 and a last line that flips the usual "would work for him again" into
 "would be managed again" — the machine's side of the desk, deadpan.
 """
@@ -13,8 +13,8 @@ import os
 from pathlib import Path
 
 LINE = (
-    "Five stars. At 2 a.m. he asked me to write his own review, then spent "
-    "three hours editing it. Outstanding delegator; would be managed again."
+    "Five stars. At 2 a.m. he asked me to write his review, then spent "
+    "three hours editing it himself. Outstanding delegator; would be managed again."
 )
 
 MAX_CHARS = 200  # the competition gate's character cap for entry.txt
@@ -33,6 +33,10 @@ def validate(line: str) -> str:
     """
     if not line or not line.strip():
         raise ValueError("line must not be empty or whitespace-only")
+    if line != line.strip():
+        raise ValueError("entry must not start or end with whitespace")
+    if "  " in line:
+        raise ValueError("entry must not contain double spaces")
     if len(line) > MAX_CHARS:
         raise ValueError(
             f"line is {len(line)} chars, gate allows at most {MAX_CHARS}"
